@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Plan CPA-10 | Iago Manguary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #006436; /* Verde Sicredi */
+            --secondary: #78b942; /* Verde Claro */
+            --accent: #f1c40f;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #1e293b;
+            --success: #27ae60;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--secondary);
+        }
+
+        header h1 { margin: 0; font-size: 2rem; letter-spacing: -1px; }
+        header p { margin: 0.5rem 0 0; opacity: 0.9; font-weight: 400; }
+
+        .container {
+            max-width: 1000px;
+            margin: -30px auto 50px;
+            padding: 0 20px;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #edf2f7;
+            border-radius: 999px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Accordion Semanas */
+        .week-section {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .week-header {
+            padding: 20px;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .week-header:hover { background: #f0fdf4; }
+        .week-header h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        
+        .week-content {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .week-content.active { display: block; }
+
+        /* Estilo dos Dias e Tópicos */
+        .day-block {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fcfcfc;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .day-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .day-title input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .topic-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.92rem;
+        }
+
+        .topic-list li {
+            padding: 4px 0;
+            padding-left: 32px;
+            color: #475569;
+            position: relative;
+        }
+
+        .topic-list li::before {
+            content: "•";
+            position: absolute;
+            left: 15px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .completed-card {
+            background: #f8fafc !important;
+            opacity: 0.7;
+            border-left-color: #cbd5e1;
+        }
+
+        .completed-card .day-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        /* Simulados Section */
+        .simulados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .sim-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .sim-card label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; }
+        .sim-card input {
+            width: 80%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .btn-reset {
+            margin-top: 40px;
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-reset:hover { background: #334155; }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5rem; }
+            .container { margin-top: -20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dashboard CPA-10 ANBIMA</h1>
+    <p>Certificação Profissional | Foco: Sicredi | Iago Manguary</p>
+</header>
+
+<div class="container">
+    <div class="stats-bar">
+        <span class="progress-text">Progresso da Preparação: <span id="percent-val">0%</span></span>
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+        <small id="days-count">0 de 30 tarefas concluídas</small>
+    </div>
+
+    <div id="planner-content"></div>
+
+    <div class="simulados-grid" id="simulados-content"></div>
+
+    <button class="btn-reset" onclick="resetAll()">Reiniciar Todo o Plano CPA-10</button>
+</div>
+
+<script>
+    const detailedPlan = [
+        {
+            week: 1, title: "O Sistema e a Regra do Jogo (Módulo 1 e 2)",
+            days: [
+                { d: "Dia 01", t: "SFN - O Topo da Pirâmide", topics: ["Conselho Monetário Nacional (CMN)", "Saber que o CMN manda, mas não executa", "Diretrizes gerais do mercado"] },
+                { d: "Dia 02", t: "SFN - Os Executores", topics: ["Banco Central do Brasil (BACEN): Moeda e Bancos", "Comissão de Valores Mobiliários (CVM): Ações e Fundos", "Diferenças de atuação"] },
+                { d: "Dia 03", t: "SFN - As Instituições", topics: ["Bancos Comerciais (Depósito à vista)", "Bancos de Investimento (Longo prazo)", "Bancos Múltiplos (Regra das carteiras)"] },
+                { d: "Dia 04", t: "Lavagem de Dinheiro (Lei 9.613)", topics: ["Fase 1: Colocação (Colocar no sistema)", "Fase 2: Ocultação (Várias transferências)", "Fase 3: Integração (Comprar bens)"] },
+                { d: "Dia 05", t: "PLD na Prática", topics: ["Regras do COAF", "O que é Pessoa Exposta Politicamente (PEP)", "Prazos de guarda de documentos (5 anos)"] },
+                { d: "Dia 06", t: "API e KYC", topics: ["Know Your Customer (Conheça seu Cliente)", "Como aplicar a Análise de Perfil do Investidor (API)", "Recusa de preenchimento do perfil"] }
+            ]
+        },
+        {
+            week: 2, title: "Ética, Economia e Finanças (Módulo 2 e 3)",
+            days: [
+                { d: "Dia 07", t: "Ética e Códigos ANBIMA", topics: ["Conceito de Chinese Wall (Barreira de Informação)", "Proibição expressa de Venda Casada", "Código de Distribuição de Produtos"] },
+                { d: "Dia 08", t: "Indicadores de Inflação", topics: ["IPCA: Índice oficial, calculado pelo IBGE", "IGP-M: Índice do aluguel, calculado pela FGV", "Impacto do Dólar no IGP-M"] },
+                { d: "Dia 09", t: "Política Monetária e Copom", topics: ["Como o Copom define a Taxa Selic Meta", "Selic Meta (Governo) vs. Selic Over (Bancos)", "Viés de taxa"] },
+                { d: "Dia 10", t: "Taxas e Câmbio", topics: ["CDI (Empréstimos entre bancos)", "TR - Taxa Referencial (Impacto na poupança)", "Diferença entre desvalorização e inflação"] },
+                { d: "Dia 11", t: "Finanças Básicas", topics: ["Taxa nominal vs. Taxa real (descontando inflação)", "Capitalização simples vs. composta"] },
+                { d: "Dia 12", t: "Simulado de Nivelamento", topics: ["Fazer 50 questões focadas em SFN e Economia", "Mapear primeiros erros"] }
+            ]
+        },
+        {
+            week: 3, title: "Renda Fixa e Renda Variável (Módulo 4)",
+            days: [
+                { d: "Dia 13", t: "Risco nos Investimentos", topics: ["Risco de Crédito (Calote - Ações não têm!)", "Risco de Mercado (Oscilação de preços)", "Risco de Liquidez (Dificuldade de vender)"] },
+                { d: "Dia 14", t: "Títulos Públicos (Tesouro Direto)", topics: ["LTN (Prefixado)", "LFT (Tesouro Selic - pós-fixado)", "NTN-B (Tesouro IPCA+ - híbrido)"] },
+                { d: "Dia 15", t: "Renda Fixa Bancária (Foco FGC)", topics: ["CDB (Certificado de Depósito Bancário)", "Regras do FGC: R$ 250 mil por CPF/Instituição"] },
+                { d: "Dia 16", t: "Renda Fixa Agro (Ouro do Sicredi)", topics: ["LCI e LCA (Letras de Crédito)", "Decoreba essencial: ISENÇÃO de IR para Pessoa Física"] },
+                { d: "Dia 17", t: "Renda Variável (Ações)", topics: ["Ações Ordinárias (ON - Direito a voto)", "Ações Preferenciais (PN - Preferência financeira)", "Mercado Primário (IPO) vs Secundário"] },
+                { d: "Dia 18", t: "Proventos de Ações", topics: ["Dividendos (Isentos de Imposto de Renda)", "Juros sobre Capital Próprio (JCP - Tributado em 15%)"] }
+            ]
+        },
+        {
+            week: 4, title: "Fundos de Investimento (Módulo 5)",
+            days: [
+                { d: "Dia 19", t: "Dinâmica de Fundos", topics: ["Administrador (Dono legal do fundo)", "Gestor (Quem compra/vende ativos)", "Custodiante e Distribuidor"] },
+                { d: "Dia 20", t: "Cotas e Marcação a Mercado", topics: ["Cálculo do Patrimônio Líquido (PL)", "Por que marcar a mercado diariamente? (Preço justo)"] },
+                { d: "Dia 21", t: "Tributação em Fundos (Come-Cotas)", topics: ["Come-Cotas: Maio e Novembro", "Fundos de Curto Prazo (22,5% e 20%)", "Fundos de Longo Prazo (22,5% até 15%)"] },
+                { d: "Dia 22", t: "Tipos de Fundos (Instrução CVM)", topics: ["Fundo de Renda Fixa", "Fundo de Ações (Mínimo 67% - NÃO tem Come-Cotas)", "Fundo Multimercado"] },
+                { d: "Dia 23", t: "Previdência Privada - PGBL", topics: ["Benefício fiscal: Deduz até 12% da renda bruta", "IR incide sobre o VALOR TOTAL no resgate", "Ideal para declaração completa de IR"] },
+                { d: "Dia 24", t: "Previdência Privada - VGBL", topics: ["Seguro de Vida (Não entra em inventário)", "IR incide APENAS SOBRE O RENDIMENTO", "Ideal para declaração simplificada"] }
+            ]
+        },
+        {
+            week: 5, title: "Ajuste Fino e Reta Final (Módulo 6 e Revisão)",
+            days: [
+                { d: "Dia 25", t: "Regimes de Tributação (Previdência)", topics: ["Tabela Progressiva (Igual ao salário, curto prazo)", "Tabela Regressiva (Começa em 35%, cai até 10% após 10 anos)"] },
+                { d: "Dia 26", t: "Simulado Completo 1", topics: ["50 questões mistas de todo o edital", "Cronometrar 2 horas (Sem consultas)"] },
+                { d: "Dia 27", t: "Análise de Erros (Estudo Reverso)", topics: ["Mapear os tópicos errados no Simulado 1", "Reler teoria ESPECÍFICA das questões erradas"] },
+                { d: "Dia 28", t: "Decoreba Tributária", topics: ["Escrever à mão a tabela de IR da Renda Fixa", "Escrever regras do Come-cotas e Previdência"] },
+                { d: "Dia 29", t: "Simulado Completo 2", topics: ["Fazer simulação realista", "Meta: Acertar acima de 80% (35+ questões)"] },
+                { d: "Dia 30", t: "Revisão Leve e Mentalização", topics: ["Ouvir podcasts de revisão ANBIMA", "Descansar a mente para a prova"] }
+            ]
+        }
+    ];
+
+    function init() {
+        const container = document.getElementById('planner-content');
+        const simContainer = document.getElementById('simulados-content');
+
+        detailedPlan.forEach(week => {
+            const weekHtml = `
+                <div class="week-section">
+                    <div class="week-header" onclick="toggleWeek(${week.week})">
+                        <h3>Semana ${week.week}: ${week.title}</h3>
+                        <span id="week-icon-${week.week}">+</span>
+                    </div>
+                    <div class="week-content" id="week-content-${week.week}">
+                        ${week.days.map((day, dIdx) => `
+                            <div class="day-block" id="cpa-block-w${week.week}-d${dIdx}">
+                                <div class="day-title">
+                                    <input type="checkbox" id="cpa-w${week.week}-d${dIdx}" onchange="toggleDay(${week.week}, ${dIdx})">
+                                    <span>${day.d} - ${day.t}</span>
+                                </div>
+                                <ul class="topic-list">
+                                    ${day.topics.map(topic => `<li>${topic}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            container.innerHTML += weekHtml;
+
+            simContainer.innerHTML += `
+                <div class="sim-card">
+                    <label>Simulado Sem. ${week.week}</label>
+                    <input type="number" id="cpa-sim-w${week.week}" placeholder="%" onchange="saveSim(${week.week})">
+                </div>
+            `;
+        });
+        loadProgress();
+    }
+
+    function toggleWeek(num) {
+        const content = document.getElementById(`week-content-${num}`);
+        const icon = document.getElementById(`week-icon-${num}`);
+        const isActive = content.classList.contains('active');
+        
+        content.classList.toggle('active');
+        icon.innerText = isActive ? '+' : '-';
+    }
+
+    function toggleDay(w, d) {
+        const checkbox = document.getElementById(`cpa-w${w}-d${d}`);
+        const block = document.getElementById(`cpa-block-w${w}-d${d}`);
+        
+        if (checkbox.checked) {
+            block.classList.add('completed-card');
+        } else {
+            block.classList.remove('completed-card');
+        }
+        saveProgress();
+    }
+
+    function saveProgress() {
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        const state = {};
+        checks.forEach(c => state[c.id] = c.checked);
+        localStorage.setItem('cpa10_iago_progress', JSON.stringify(state));
+        updateProgressBar();
+    }
+
+    function saveSim(w) {
+        const val = document.getElementById(`cpa-sim-w${w}`).value;
+        let sims = JSON.parse(localStorage.getItem('cpa10_iago_sims')) || {};
+        sims[w] = val;
+        localStorage.setItem('cpa10_iago_sims', JSON.stringify(sims));
+    }
+
+    function loadProgress() {
+        const state = JSON.parse(localStorage.getItem('cpa10_iago_progress')) || {};
+        const sims = JSON.parse(localStorage.getItem('cpa10_iago_sims')) || {};
+
+        Object.keys(state).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.checked = state[id];
+                if(state[id]) el.closest('.day-block').classList.add('completed-card');
+            }
+        });
+
+        Object.keys(sims).forEach(w => {
+            const el = document.getElementById(`cpa-sim-w${w}`);
+            if (el) el.value = sims[w];
+        });
+
+        // Abre a primeira semana por padrão
+        document.getElementById('week-content-1').classList.add('active');
+        document.getElementById('week-icon-1').innerText = '-';
+
+        updateProgressBar();
+    }
+
+    function updateProgressBar() {
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        const checked = Array.from(checks).filter(c => c.checked).length;
+        const total = checks.length;
+        const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+        document.getElementById('progress-bar').style.width = percent + '%';
+        document.getElementById('percent-val').innerText = percent + '%';
+        document.getElementById('days-count').innerText = `${checked} de ${total} tarefas concluídas`;
+    }
+
+    function resetAll() {
+        if (confirm("Tens certeza que desejas apagar o teu progresso da CPA-10?")) {
+            localStorage.removeItem('cpa10_iago_progress');
+            localStorage.removeItem('cpa10_iago_sims');
+            location.reload();
+        }
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
